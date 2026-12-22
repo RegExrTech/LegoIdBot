@@ -1,0 +1,104 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "legoidbot-dev",
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "permissions": {
+    "redis": true,
+    "reddit": true,
+    "http": {
+      "enable": true,
+      "domains": ["brickset.com"]
+    }
+  },
+  "triggers": {
+    "onCommentCreate": "/internal/triggers/on-comment-create",
+    "onPostCreate": "/internal/triggers/on-post-create",
+    "onAppInstall": "/internal/triggers/on-app-install",
+    "onAppUpgrade": "/internal/triggers/on-app-upgrade"
+  },
+  "scheduler": {
+    "tasks": {
+      "sync-brickset": {
+        "endpoint": "/internal/scheduler/sync-brickset",
+        "cron": "0 * * * *"
+      },
+      "sync-brickset-step": {
+        "endpoint": "/internal/scheduler/sync-brickset-step"
+      }
+    }
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "LegoIdBot: Brickset database status",
+        "description": "View the shared Brickset set inventory status (bot admins can also trigger a manual sync)",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/sync-status"
+      },
+      {
+        "label": "LegoIdBot: look up a LEGO set",
+        "description": "Check whether a LEGO set number is in the Brickset database and how the bot will link it",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/lookup-set"
+      }
+    ]
+  },
+  "forms": {
+    "syncStatusForm": "/internal/form/sync-status",
+    "lookupSetForm": "/internal/form/lookup-set"
+  },
+  "settings": {
+    "global": {
+      "bricksetApiKey": {
+        "type": "string",
+        "label": "Brickset API key",
+        "helpText": "Brickset API v3 key used once daily to refresh the shared LEGO set database in global Redis.",
+        "isSecret": true
+      },
+      "adminUsernames": {
+        "type": "string",
+        "label": "Bot admin usernames",
+        "helpText": "Comma-separated Reddit usernames allowed to trigger a manual Brickset sync from the mod menu.",
+        "defaultValue": "regexr"
+      }
+    },
+    "subreddit": {
+      "replyToComments": {
+        "type": "boolean",
+        "label": "Reply to comments",
+        "helpText": "Reply when a new comment mentions recognized LEGO set numbers.",
+        "defaultValue": true
+      },
+      "replyToPosts": {
+        "type": "boolean",
+        "label": "Reply to posts",
+        "helpText": "Reply when a new post's title or body mentions recognized LEGO set numbers.",
+        "defaultValue": true
+      },
+      "minOwnedBy": {
+        "type": "number",
+        "label": "Minimum Brickset owners",
+        "helpText": "Skip sets owned by fewer than this many Brickset users. Default 15 filters out obscure or placeholder entries.",
+        "defaultValue": 15,
+        "validationEndpoint": "/internal/settings/validate-non-negative-number"
+      },
+      "ignoredUsers": {
+        "type": "string",
+        "label": "Additional ignored usernames",
+        "helpText": "Comma-separated usernames to ignore. AutoModerator, legoidbot, legolinkbot, and this app's own account are always ignored.",
+        "defaultValue": ""
+      },
+      "ignoredPhrases": {
+        "type": "paragraph",
+        "label": "Ignored phrases",
+        "helpText": "One phrase per line (case-insensitive). Posts and comments containing any of these phrases are skipped.",
+        "defaultValue": "part identification mega thread"
+      }
+    }
+  }
+}
